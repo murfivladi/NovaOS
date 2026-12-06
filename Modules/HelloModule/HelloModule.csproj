@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Пример модуля NovaOS. Сборка: dotnet build -c Release,
+       затем Магазин → «Установить модуль…» → bin/Release/net10.0-windows/HelloModule.dll -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- NovaOS даёт базовый класс AppBase, атрибут [NovaApp] и системные вызовы Os.* -->
+    <ProjectReference Include="..\..\NovaOS.csproj" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+<Application x:Class="NovaSetup.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="SetupWindow.xaml">
+    <Application.Resources>
+        <Style TargetType="ToolTip">
+            <Setter Property="Foreground" Value="#EEF2FF"/>
+            <Setter Property="Background" Value="#F20A0D18"/>
+        </Style>
+    </Application.Resources>
+</Application>

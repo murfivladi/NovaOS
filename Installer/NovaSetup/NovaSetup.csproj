@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>NovaSetup</AssemblyName>
+    <RootNamespace>NovaSetup</RootNamespace>
+    <Version>3.0.0</Version>
+    <ApplicationIcon>..\..\Assets\nova.ico</ApplicationIcon>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Общий код с NovaOS: стиль интерфейса и сведения об установке -->
+    <Compile Include="..\..\Core\Ui.cs" Link="Shared\Ui.cs" />
+    <Compile Include="..\..\Core\InstallInfo.cs" Link="Shared\InstallInfo.cs" />
+    <!-- Файлы NovaOS для установки. Кладутся сюда при сборке (NovaPack zip ...) -->
+    <EmbeddedResource Include="payload.zip" LogicalName="payload.zip" Condition="Exists('payload.zip')" />
+  </ItemGroup>
+</Project>

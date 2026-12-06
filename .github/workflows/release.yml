@@ -1,0 +1,79 @@
+# Сборка NovaOS: установщик NovaSetup.exe + пакет обновления .novapkg → GitHub Releases.
+# Запуск: git tag v3.0.1 && git push origin v3.0.1   (или вручную: Actions → Release → Run workflow)
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Версия (например 3.0.1)'
+        required: true
+        default: '3.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Версия и заметки
+        id: v
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") { $v = "${{ github.ref_name }}".TrimStart('v') } else { $v = "${{ inputs.version }}" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          # Заметки к обновлению: коммиты с прошлого тега
+          $prev = git describe --tags --abbrev=0 HEAD^ 2>$null
+          if ($prev) { $log = git log "$prev..HEAD" --pretty=format:"• %s" } else { $log = git log -20 --pretty=format:"• %s" }
+          "NovaOS $v`n`n$($log -join "`n")" | Out-File -Encoding utf8 notes.txt
+
+      - name: Сборка NovaOS (win-x64, со своим .NET)
+        run: dotnet publish NovaOS.csproj -c Release -r win-x64 --self-contained true -p:Version=${{ steps.v.outputs.version }} -p:NovaUpdateRepo=${{ github.repository }} -o out/app
+
+      - name: Пакет обновления .novapkg
+        run: dotnet run --project Tools/NovaPack/NovaPack.csproj -c Release -- pack out/app out/NovaOS-${{ steps.v.outputs.version }}.novapkg --version ${{ steps.v.outputs.version }} --notes-file notes.txt
+
+      - name: Полезная нагрузка установщика
+        run: dotnet run --project Tools/NovaPack/NovaPack.csproj -c Release -- zip out/app Installer/NovaSetup/payload.zip
+
+      - name: Установщик NovaSetup.exe
+        shell: pwsh
+        run: |
+          dotnet publish Installer/NovaSetup/NovaSetup.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:Version=${{ steps.v.outputs.version }} -o out/setup
+          Move-Item out/setup/NovaSetup.exe "out/NovaOS-Setup-${{ steps.v.outputs.version }}.exe"
+          Get-FileHash out/*.exe, out/*.novapkg -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Out-File -Encoding ascii out/SHA256SUMS.txt
+
+      - name: Проверка пакета
+        run: dotnet run --project Tools/NovaPack/NovaPack.csproj -c Release -- verify out/NovaOS-${{ steps.v.outputs.version }}.novapkg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NovaOS-${{ steps.v.outputs.version }}
+          path: |
+            out/*.exe
+            out/*.novapkg
+            out/SHA256SUMS.txt
+
+      - name: Публикация релиза
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.version }}
+          name: NovaOS ${{ steps.v.outputs.version }}
+          body_path: notes.txt
+          files: |
+            out/NovaOS-Setup-${{ steps.v.outputs.version }}.exe
+            out/NovaOS-${{ steps.v.outputs.version }}.novapkg
+            out/SHA256SUMS.txt

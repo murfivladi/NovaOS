@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>NovaOS</AssemblyName>
+    <RootNamespace>NovaOS</RootNamespace>
+    <Product>NovaOS</Product>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- Нужно только для сборки не на Windows; на Windows ни на что не влияет -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationIcon>Assets\nova.ico</ApplicationIcon>
+    <Version>3.0.0</Version>
+    <!-- Подпроекты лежат рядом, но собираются отдельно -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Installer/**;Tools/**;Modules/**;out/**</DefaultItemExcludes>
+    <!-- owner/repo для обновлений; GitHub Actions передаёт -p:NovaUpdateRepo=${{ github.repository }} -->
+    <NovaUpdateRepo Condition="'$(NovaUpdateRepo)' == ''"></NovaUpdateRepo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateRepo" Value="$(NovaUpdateRepo)" />
+    <Resource Include="Assets\nova.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <PackageReference Include="System.Management" Version="11.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
+  </ItemGroup>
+
+</Project>
